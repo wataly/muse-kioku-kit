@@ -1,0 +1,7 @@
+# 実行時（build・search・info）の依存（版固定）。setup.sh が .venv に入れる。
+# 開発時の計測で使った版と同じ。tokenizers・onnx は実行時には使わない（モデルの派生物づくりだけで使う。requirements-prep.txt）。
+# onnxruntime を上げると、model/ の最適化済みグラフ（1.32.0 で作ったもの）が読めなくなることがある。
+# 上げたら setup.sh を MODEL_FORCE=1 で流して model/ を作り直し、search を1回試す。
+numpy==2.5.5
+onnxruntime==1.32.0
+sentencepiece==0.2.0

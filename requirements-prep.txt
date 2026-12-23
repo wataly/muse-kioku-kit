@@ -1,0 +1,7 @@
+# モデルの派生物づくり（prep_model.py）だけで使う依存（版固定）。開発時に派生物を作ったときの版と同じ。
+# setup.sh が作業用の venv（model/prep-work/.venv）に入れ、model/ を用意し終えたら作業フォルダごと消す。実行時の .venv には入れない。
+#   onnx：外部データ形式で保存し直す（ext 段）、onnxruntime.quantization（int8 の ONNX が無い版を選んだときだけ）
+#   tokenizers：tokenizer.json を叩いて、sentencepiece の番号列の設定を較正し、語彙の一致を確かめる（compat 段）
+-r requirements.txt
+onnx==1.24.0
+tokenizers==1.0.0
