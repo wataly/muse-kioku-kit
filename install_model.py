@@ -1,4 +1,4 @@
-"""kioku-kit の準備：用意済みのモデルの置き場（prep_model.py の出力など）から、memsearch が使う派生物を model/ に写す（setup.sh から呼ぶ）。
+"""muse-kioku-kit の準備：用意済みのモデルの置き場（prep_model.py の出力など）から、memsearch が使う派生物を model/ に写す（setup.sh から呼ぶ）。
 
   python install_model.py --from <用意済みの置き場> --to model [--force] [--verify]
   python install_model.py --check --to model [--verify]   （写し済みかを確かめるだけ。写し済みなら終了コード 0、でなければ 1）
@@ -115,9 +115,9 @@ def plan(src: Path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="用意済みのモデルの置き場から kioku-kit の model/ へ、memsearch が使う派生物を写す")
+    ap = argparse.ArgumentParser(description="用意済みのモデルの置き場から muse-kioku-kit の model/ へ、memsearch が使う派生物を写す")
     ap.add_argument("--from", dest="src", help="写し元（prep_model.py の出力など。読むだけ。--check のときは要らない）")
-    ap.add_argument("--to", dest="dst", required=True, help="kioku-kit の model/")
+    ap.add_argument("--to", dest="dst", required=True, help="muse-kioku-kit の model/")
     ap.add_argument("--force", action="store_true", help="写し済みでも写し直す")
     ap.add_argument("--verify", action="store_true", help="写し済みのファイルの sha256 を記録と照らし直す")
     ap.add_argument("--check", action="store_true", help="写し済みかを確かめるだけ（写し済みなら終了コード 0、でなければ 1。何も写さない）")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kioku-kit のモデルの用意：Hugging Face の intfloat/multilingual-e5-small（MIT）を取得し、memsearch が使う派生物を作る。
+"""muse-kioku-kit のモデルの用意：Hugging Face の intfloat/multilingual-e5-small（MIT）を取得し、memsearch が使う派生物を作る。
 
 setup.sh が作業用の venv（requirements-prep.txt）で呼ぶ。出力先は --out（setup.sh では model/prep-work）。setup.sh は、
 そこから install_model.py で model/ に写したあと、作業フォルダごと消す（取得した元のモデル・作業用の venv を含む）。
@@ -22,7 +22,7 @@ setup.sh が作業用の venv（requirements-prep.txt）で呼ぶ。出力先は
                    叩いて較正する（末尾の空白・書記素・本文中の特殊トークン）。語彙が一致しなければ止まる
      最後に lite/MANIFEST.json（一覧・形・版・各段のピークRSS）と lite/ADOPTED.json（経路 A0・バッチ stage4。開発時の計測で決めた
      値をそのまま書く）を書く。入力と版が前回と同じなら作り直さない（--force で作り直す）。
-外に出るのは Hugging Face への取得の要求だけ（User-Agent は kioku-kit）。個人の情報は送らない。
+外に出るのは Hugging Face への取得の要求だけ（User-Agent は muse-kioku-kit）。個人の情報は送らない。
 終了コード：0 成功、2 取得の失敗・入力の不足、3 派生物づくりの失敗。
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # compat 段が lite.py（SpmTokenizer）を使う
 
-UA = {"User-Agent": "kioku-kit/1.0"}
+UA = {"User-Agent": "muse-kioku-kit/1.0"}
 E5_REPO = "intfloat/multilingual-e5-small"
 E5_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"  # 開発時の計測で使った版（固定）
 XLMR_REPO = "FacebookAI/xlm-roberta-base"
@@ -601,7 +601,7 @@ def run_all(model_dir: Path, force: bool, keep_tmp: bool) -> int:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="kioku-kit のモデルを Hugging Face から取得し、派生物を作る（setup.sh から呼ぶ）")
+    ap = argparse.ArgumentParser(description="muse-kioku-kit のモデルを Hugging Face から取得し、派生物を作る（setup.sh から呼ぶ）")
     ap.add_argument("--out", default=str(HERE / "model" / "prep-work"), help="出力先（既定：このフォルダの model/prep-work）")
     ap.add_argument("--revision", default=E5_REVISION,
                     help=f"取得する e5 の版（既定 {E5_REVISION[:12]}…。変えると既知の sha256 との照合は効かない）")

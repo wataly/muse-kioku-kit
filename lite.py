@@ -1,4 +1,4 @@
-"""kioku-kit：トークナイザ・埋め込み・/proc の観測。
+"""muse-kioku-kit：トークナイザ・埋め込み・/proc の観測。
 
 用語：
   - 基準の経路：tokenizers＋tokenizer.json でトークン化し、Hugging Face の intfloat/multilingual-e5-small が配る int8 の ONNX
@@ -117,7 +117,7 @@ def _cls_range(a: int, b: int) -> str:
 def load_compat(model_dir) -> dict:
     p = Path(model_dir) / LITE_DIR / "tok_compat.json"
     if not p.exists():
-        raise FileNotFoundError(f"{p} が無い。kioku-kit の setup.sh を流して model/ を用意し直す")
+        raise FileNotFoundError(f"{p} が無い。muse-kioku-kit の setup.sh を流して model/ を用意し直す")
     return json.loads(p.read_text(encoding="utf-8"))
 
 
@@ -231,7 +231,7 @@ class Embedder:
         self.mode = VARIANTS[variant]["mode"]
         part = man.get(self.mode) or {}
         if not part.get("model"):
-            raise RuntimeError(f"経路 {self.mode} の派生物が MANIFEST.json に無い。kioku-kit の setup.sh を流して model/ を用意し直す")
+            raise RuntimeError(f"経路 {self.mode} の派生物が MANIFEST.json に無い。muse-kioku-kit の setup.sh を流して model/ を用意し直す")
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads or min(4, os.cpu_count() or 1)
         so.enable_cpu_mem_arena = False  # 都度起動なので RSS を優先（基準の経路と同じ）
@@ -247,7 +247,7 @@ class Embedder:
         self.data_files = [lite / part["data"]] if part.get("data") else []
         for f in [self.model_path] + self.data_files:
             if not f.exists():
-                raise FileNotFoundError(f"{f} が無い。kioku-kit の setup.sh を流して model/ を用意し直す")
+                raise FileNotFoundError(f"{f} が無い。muse-kioku-kit の setup.sh を流して model/ を用意し直す")
         self.table = None
         if self.mode == "B":
             t = man["table"]

@@ -1,4 +1,4 @@
-# kioku-kit
+# muse-kioku-kit
 
 個人AIエージェントのための、軽くて、測れる記憶検索キット。
 A lightweight, measured memory-search kit for a personal AI agent — semantic candidate generation over plain Markdown notes, with the final selection left to the agent itself.
@@ -16,7 +16,7 @@ CPU だけで動き、常駐せず、検索のときは通信もしません。
 
 作者の実際の記憶コーパス（86ファイル／5,669チャンク）と、自作の評価設問40問＋ホールドアウト10問での実測です。他環境での再現を保証するものではありません。
 
-| 項目 | プラットフォーム標準の記憶検索 | kioku-kit（本番形） |
+| 項目 | プラットフォーム標準の記憶検索 | muse-kioku-kit（本番形） |
 |---|---|---|
 | 言い換え設問の当たり（Recall@5） | 8.3% | ―（選出方式のため下記） |
 | 候補への正解含有（@20） | ― | 83%（20/24）、選出の取りこぼし 0件 |
@@ -396,7 +396,7 @@ setup.sh も同じ考え方の番号で止まります。2 は Python・venv・p
 まず `info` を流します（`.venv/bin/python memsearch.py info`）。`model/` や索引が無くても止まらずに、次の形で状態を出します。
 
 ```text
-kioku-kit <版>（<キットのフォルダ>）
+muse-kioku-kit <版>（<キットのフォルダ>）
 Python <版>（<実行ファイル>）
   numpy: <版>
   onnxruntime: <版>

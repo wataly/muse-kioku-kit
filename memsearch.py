@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kioku-kit：Markdown の記憶フォルダ（既定 ~/memory）を意味検索で引き、読み手（人やエージェント）が読んで選ぶ上位20件の候補を出す。
+"""muse-kioku-kit：Markdown の記憶フォルダ（既定 ~/memory）を意味検索で引き、読み手（人やエージェント）が読んで選ぶ上位20件の候補を出す。
 
   .venv/bin/python memsearch.py build  [--memory ~/memory] [--force] [--min-available-mb 800]
   .venv/bin/python memsearch.py search "質問文" [--json]
@@ -186,7 +186,7 @@ def check_model(model_dir: Path):
             model_dir / lite.LITE_DIR / "MANIFEST.json", model_dir / lite.LITE_DIR / "ADOPTED.json"]
     missing = [str(p) for p in need if not p.exists()]
     if missing:
-        raise Stop(EXIT_SETUP, "モデルのファイルが無い：" + "、".join(missing) + "。kioku-kit の setup.sh を流す")
+        raise Stop(EXIT_SETUP, "モデルのファイルが無い：" + "、".join(missing) + "。muse-kioku-kit の setup.sh を流す")
 
 
 def adopted_batches(model_dir: Path) -> str:
@@ -811,7 +811,7 @@ def _pinned() -> dict:
 
 
 def cmd_info(a):
-    print(f"kioku-kit {TOOL_VERSION}（{HERE}）")
+    print(f"muse-kioku-kit {TOOL_VERSION}（{HERE}）")
     print(f"Python {sys.version.split()[0]}（{sys.executable}）")
     pins = _pinned()
     for name in ("numpy", "onnxruntime", "sentencepiece"):
@@ -860,7 +860,7 @@ def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--model", default=str(DEFAULT_MODEL), help="モデルの置き場（既定：このフォルダの model/）")
     common.add_argument("--index-dir", default=str(DEFAULT_INDEX), help="索引の置き場（既定：このフォルダの index/）")
-    ap = argparse.ArgumentParser(prog="memsearch.py", description="kioku-kit：記憶フォルダ（Markdown）の意味検索＋辞書の合流")
+    ap = argparse.ArgumentParser(prog="memsearch.py", description="muse-kioku-kit：記憶フォルダ（Markdown）の意味検索＋辞書の合流")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", parents=[common], help="索引を作り直す（index/ は派生物）")
     b.add_argument("--memory", default=str(Path.home() / "memory"), help="記憶のフォルダ（既定：~/memory）")
@@ -877,7 +877,7 @@ def main(argv=None):
         print(f"停止（{current_stage()}）：{e}", file=sys.stderr)
         sys.exit(e.code)
     except ImportError as e:
-        print(f"停止（{current_stage()}）：依存のモジュールを読み込めない（{type(e).__name__}: {e}）。kioku-kit の setup.sh を流し、"
+        print(f"停止（{current_stage()}）：依存のモジュールを読み込めない（{type(e).__name__}: {e}）。muse-kioku-kit の setup.sh を流し、"
               ".venv/bin/python で動かしているか確かめる", file=sys.stderr)
         sys.exit(EXIT_SETUP)
     except KeyboardInterrupt:

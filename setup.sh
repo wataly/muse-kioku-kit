@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kioku-kit の準備（何度流してもよい）：
+# muse-kioku-kit の準備（何度流してもよい）：
 #   venv → 実行時の依存（版固定）→ モデルの用意 → 状態の表示
 #   モデルの用意：model/ が用意済みなら何もしない。無ければ Hugging Face から intfloat/multilingual-e5-small（MIT）を取得し、
 #   派生物を作って（prep_model.py）、model/ に写す（install_model.py）。作業フォルダ model/prep-work（取得した元のモデル・
