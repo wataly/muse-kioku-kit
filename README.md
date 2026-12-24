@@ -1,4 +1,5 @@
 # muse-kioku-kit
+**日本語** | [English](README.en.md) | [简体中文](README.zh-CN.md)
 
 個人AIエージェントのための、軽くて、測れる記憶検索キット。
 A lightweight, measured memory-search kit for a personal AI agent — semantic candidate generation over plain Markdown notes, with the final selection left to the agent itself.
