@@ -19,12 +19,13 @@ Measured on the author's actual memory corpus (86 files / 5,669 chunks) with 40 
 
 | Metric | Platform's built-in memory search | muse-kioku-kit (production setup) |
 |---|---|---|
-| Hit rate on paraphrase questions (Recall@5) | 8.3% | ― (selection-based; see below) |
-| Candidate recall (@20) | ― | 83% (20/24), 0 missed at selection |
+| Share of the 24 paraphrase questions whose answer was among the results shown | 8.3% (**top 5**) | 83% (20/24, **top 20**), 0 missed at selection |
 | Correct answer present (held-out) | ― | 6/10 (4/10 in the prototype without lexicon merge) |
 | Peak memory during search | (naive prototype implementation) 603MB | 124MB |
 | Search time | ― | median about 1 s |
 | Index size | ― | 8.0MB |
+
+**These two percentages are not directly comparable.** One looks at 5 results and the other at 20, and more results make a hit more likely. A comparison at the same depth has not been done yet. The questions were also written by the author.
 
 Note: "Platform's built-in memory search" is a measurement of the search tool that comes as standard in the author's environment. It is not the figure for a simple keyword search (keyword search, measured separately on the same paraphrase questions, scored 38%).
 
@@ -35,7 +36,9 @@ What worked and what didn't was also separated out by measurement. What worked: 
 **What it can do**
 
 - Build an index (build): splits the in-scope Markdown into chunks, embeds them with multilingual-e5-small (int8-quantized), and writes the text, positions, and headings to SQLite and the vectors to an fp16 `.npy`.
-- Output candidates (search): outputs the top 20 semantic-search results as candidates (if the lexicon merge applies, that many are swapped in for the bottom ones). Each candidate comes with its e5 score, `ファイル:行範囲` (file:line range), heading, and excerpt (up to 200 characters).
+- Output candidates (search): outputs the top 20 semantic-search results as candidates (if the lexicon merge applies, that many are swapped in for the bottom ones). By default this is a short list with one line per candidate; `--full` adds the e5 score, `ファイル:行範囲` (file:line range), heading, and an excerpt of up to 200 characters.
+- Read only what you picked (show): pass numbers from the list to print just those texts, without opening whole files.
+- Keep always-loaded files small (slim.py): checks the size of files such as `MEMORY.md` and makes lighter copies of dated notes (see "Keeping memory from bloating").
 - Lexicon merge: if the query contains a name or alias from the lexicon, up to 5 lexicon lines of that entry are put into the lower part of the candidates. Ranks 1–15 are never moved.
 - Correction marks: if, within the same file, an older statement is corrected by quoting it, as in `「…」を置き換え` (replaces "…"), the older candidate gets `⚠ superseded → 現行版` ("superseded → current version") plus the current version's location and excerpt.
 - Staleness notice: if any records were updated after the index was built, search and info show how many, with examples.
@@ -74,8 +77,16 @@ This section is meant to be read by a Muse (agent) that has been asked to adopt 
 1. **Check the prerequisites**: see whether the memory folder (default `~/memory`) exists and whether its contents follow the layout in the "Memory folder layout" section (dated notes plus `topics/`, `people/`, and `groups/`). If there are no notes yet, or the layout is different, do not restructure anything on your own; tell the owner and discuss it with them.
 2. **Install**: in the kit's folder, proceed in this order: `bash setup.sh` → `build` → try `search` once. Setup takes a few minutes and needs network access (PyPI and Hugging Face) and free memory (minimum 800MB). If it stops for lack of memory (exit code 4), wait a little and run it again. No paid APIs or charges are involved. This tool does not modify the original notes (it only reads them and builds an index).
 3. **Report**: once installation is done, briefly report to the owner the state of the index (what `info` shows) and whether the trial search worked. If it stopped partway, tell them why it stopped as well.
-4. **How to use it well**: when you need to recall something from the past, first pull candidates (the top 20) with `search`, and choose only after reading the text. When the right answer is not among the candidates, treat that as a separate case (do not force a choice from the candidates). When the notes grow, run `build` again. If you want to re-run it regularly, do not put it on a schedule on your own; discuss it with the owner.
+4. **How to use it well**: do not search on every turn. Run `search` once only when you need a past fact that is neither in the current conversation nor in your always-loaded notes, and do not repeat it for the same topic. Pick 1-3 entries from the list and read them with `show <number>`; open a whole memory file only when `show` is not enough. Avoid `--json` and `--full` in normal use, and do not re-read this README each time. When the right answer is not among the candidates, treat that as a separate case (do not force a choice from the candidates). When the notes grow, run `build` again. If you want to re-run it regularly, do not put it on a schedule on your own; discuss it with the owner.
 5. **Propose making it permanent**: if the owner wishes, leaving one line in your own working notes (the place that is always read in that environment), "For memory search, use muse-kioku-kit (location: this kit's folder)," keeps your future self from getting lost. Check with the owner before deciding whether to leave it.
+6. **Keep always-loaded files small**: read "Keeping memory from bloating" once and ask the owner whether to adopt its writing rules. Do not trim or move anything in `MEMORY.md` on your own.
+
+### Upgrading from 1.0.0
+
+Run `git pull` in the kit's folder (if you received a zip, overwrite the files and keep `model/`, `index/`, and `.venv/`). Neither the index nor the model needs rebuilding. Two things change.
+
+- `search` now prints a short list by default. Add `--full` for the earlier form (`--json` is unchanged).
+- In 1.0.0 this section said to search first and then read the text, which encouraged too many searches and reading whole files. If you copied that advice into your own notes, update it to match items 4 and 5 above.
 
 ## Getting started
 
@@ -162,8 +173,10 @@ Rules:
 ### Searching (search)
 
 ```bash
-.venv/bin/python memsearch.py search "質問文"
+.venv/bin/python memsearch.py search "質問文"          # 短い一覧（既定）
 .venv/bin/python memsearch.py search "質問文" --json
+.venv/bin/python memsearch.py search "質問文" --full   # 詳しい形
+.venv/bin/python memsearch.py show 12 34              # 選んだ番号の本文
 ```
 
 - Enclose the query in quotes so it is a single argument. Following e5's convention, it is embedded with `query: ` prepended, and semantic search is done by inner product against every chunk in the index.
@@ -173,7 +186,9 @@ Rules:
 - It starts up and exits on each run (does not stay resident). It does not read the memory folder's text and answers from the index contents alone (it looks only at the in-scope files' modification times, to report staleness).
 - Index or `model/` missing, index format not matching this version, or empty query → exit code 2.
 
-For how to read the output, see "Reading the output."
+By default each candidate is one line, `#<number> <file>〔<heading>〕<60-character excerpt>`; the candidates and their order are the same as with `--full`, and `⚠旧→#<number>` points from a superseded entry to its current version. `show` prints only the selected text (2000 characters in total; change with `--max-chars`), without `- claim:` and `- sources:` lines (`--raw` keeps them). Numbers change after a rebuild.
+
+For how to read `--full`, see "Reading the output."
 
 ### Checking status (info)
 
@@ -196,7 +211,7 @@ It shows the following in order (setup.sh also runs this at the end).
 
 ```bash
 .venv/bin/python memsearch.py build --memory examples/memory
-.venv/bin/python memsearch.py search "マメカイの次の集まりはいつ？"
+.venv/bin/python memsearch.py search "マメカイの次の集まりはいつ？" --full
 ```
 
 If you have already built an index of your own memory folder, specify a different location such as `--index-dir index/sample` so it is not overwritten (pass the same `--index-dir` to search as well).
@@ -252,7 +267,7 @@ How chunks are cut (so that one fact becomes roughly one chunk):
 - Headings are not made into chunks; instead, each chunk carries a "heading > subheading" path as its context.
 - A bullet item whose text exceeds 1500 characters (3 or more lines) is split at child-item boundaries into pieces of roughly 1500 characters each. The parent's first line (up to 200 characters) is prepended to each piece, and a chunk consisting of just the parent's first line is also made.
 - The text that gets embedded is the one line `passage: [<ファイル>] <見出しの道筋>` (file, heading path) plus the body. The file path and headings also affect how a chunk gets retrieved.
-- Lines starting with `- claim:` or `- sources:` (indented or not) are left out of the embedded text only (they still appear in excerpts).
+- Lines starting with `- claim:` or `- sources:` (indented or not) are left out of the embedded text and of the human-readable output (search and show). They still appear with `show --raw` and `--json`.
 
 ### The lexicon (topics/lexicon.md) and lexicon merge
 
@@ -307,7 +322,7 @@ If a file contains an item that corrects an older statement by quoting it, the o
 
 ## Reading the output
 
-### Human-readable form (default)
+### Detailed form (--full)
 
 ```text
 質問：<質問文>
@@ -369,6 +384,52 @@ With `--json`, it outputs one line of JSON (with Japanese text left as is).
 
 Unlike the human-readable form, the JSON does not include the current-version excerpt (only its location, in `superseded_by`).
 
+## Keeping memory from bloating
+
+However light the search is, **conversations get heavy when the files your agent reads every time grow.** The author ran into exactly this. Search was the first suspect, but measurement showed it was hardly being called during conversations. The weight came from `MEMORY.md`, which is read every time, and from accumulated conversation history.
+
+Results in the author's environment (one person, one environment, two days; not guaranteed elsewhere):
+
+| | Before | After |
+|---|---|---|
+| `MEMORY.md` | 82,314 bytes | 22,582 bytes |
+| First input right after clearing history | 106,693 tokens | 92,420 tokens (−13%) |
+| Moved entries found by paraphrase | ― | 3 of 3 |
+
+The input shrank less than `MEMORY.md` did because most of the rest is system instructions and other parts the user cannot change.
+
+### Writing rules
+
+- **Replace, don't append.** An entry says only how things stand now and where the details are.
+- **History goes to `topics/`.** Move the earlier state there first, with its date and a pointer to the current entry. Replace the entry only after confirming the save.
+- **Set a limit.** The author uses 24,576 bytes per file (target 22,000) and 400 characters per entry. To add one entry, move one out.
+- **Never shorten boundaries, promises, or secrets automatically.** Even if they are long, ask the owner first.
+- **Keep the key points before moving anything to `archive/`.** Files under `archive/` are not indexed and never appear in search. Keep what you want to find in `topics/`.
+
+```markdown
+✕ Training: finished B on 4/2. Started C on 4/4. Finished A on 4/8. Next… (keeps growing)
+◯ Training: next is A. History in topics/training.md (always one line)
+```
+
+### Checking and light reading (slim.py)
+
+It uses only the standard library, so it works even before setup.sh. Its messages are in Japanese.
+
+```bash
+python3 slim.py check ~/MEMORY.md                        # report the size and any overlong entries
+python3 slim.py view ~/memory/2030-04-02.md -o copy.md   # make a copy without the ID lines
+```
+
+- `check` only reports; it never edits. Given several files, it also prints the total. The exit code is 1 if any file is over the limit. Run it right after writing to `MEMORY.md`.
+- `view` removes only the `- claim:` and `- sources:` lines added by automatic extraction, and leaves the original alone. One of the author's daily notes went from 105,488 to 80,303 bytes. Read the original when you need the source.
+- If `view` stops with exit code 2 (unreadable file or empty result), read the original. Any scheduled job that relies on the copy must include this fallback.
+
+### On the conversation side
+
+- At a natural break, save what you need to continue, then clear the conversation history.
+- In casual chat, use tools only when needed. Each tool call makes the model read the whole context again.
+- For scheduled jobs, gather the material into one file with a script so the model is called fewer times.
+
 ## About the evaluation method
 
 Improvements to this kit presuppose measurement with evaluation questions. Only the method is shared here (the author's questions themselves are not included, because they were created from private records. The author's memory data itself and operational logs are likewise not included).
@@ -422,7 +483,7 @@ Typical cases, and how they look in info:
 - **Dependencies cannot be loaded** (search and build stop with 2): in info, the `Python` line is not `.venv/bin/python`, or a dependency line says `入っていない（setup.sh を流す）` (not installed; run setup.sh). → Run with `.venv/bin/python`. If there is no `.venv/`, run `bash setup.sh`. If a dependency line shows `← requirements.txt の固定 … と違う` (differs from the pin in requirements.txt), run `bash setup.sh` to go back to the pinned version.
 - **`model/` is missing** (build and search exit with 2 and `モデルのファイルが無い` (model files missing)): in info, the `モデル：` (model) line says `MODEL-LOCK.json が無い（setup.sh を流す）` (MODEL-LOCK.json missing; run setup.sh) or `記録と違う・無いファイル：…` (files that differ from the record or are missing: …). → `bash setup.sh` (if anything is lacking, it prepares the model again from the download). If it stops with an onnxruntime error (1), especially when info shows `注意：最適化済みグラフは onnxruntime <版> で作ったもの…` (Note: the optimized graph was built with onnxruntime version …), rebuild it for this machine with `MODEL_FORCE=1 bash setup.sh` (see "Rebuilding and cleanup").
 - **The index is missing** (search exits with 2 and `索引が無い` (no index)): in info, the `索引：` (index) line also says `索引が無い（…）`. → Run build. If you passed `--index-dir` to build, pass the same to search and info (otherwise they look at the default `index/`). When it says the index cannot be read, its format does not match, or its vector shape does not match, rebuilding with build also fixes it. If `※ 索引を作った後に更新された記録が…` (records updated after the index was built…) appears below the index line, the index is stale (run build again).
-- **The lexicon has no effect** (nothing stops, but the second line of search is always `辞書合流：なし` (lexicon merge: none)): if the index line in info says `辞書 0 項目` (lexicon: 0 entries), the lexicon is not being read. `注意：辞書（topics/lexicon.md）が見つからない…` and `注意：topics/lexicon.md から項目を1つも読めなかった…` in build's output signal the same thing. → The location must be exactly `topics/lexicon.md` in the memory folder (with exactly this upper/lower case). An entry needs a level-2 heading (`## `) and label lines such as `- 意味：` and `- 別名：` (see "The lexicon (topics/lexicon.md) and lexicon merge"). If the first-pass line's `項目と見なさなかった見出し` (headings not treated as entries) is higher than you expect, some headings lack label lines. The lexicon is read only at build time, so after fixing it, run build again. Note that even when the lexicon is read correctly, the result is `辞書合流：なし` if the query contains no name or alias (this is normal).
+- **The lexicon has no effect** (nothing stops, but the second line of `search --full` is always `辞書合流：なし` (lexicon merge: none)): if the index line in info says `辞書 0 項目` (lexicon: 0 entries), the lexicon is not being read. `注意：辞書（topics/lexicon.md）が見つからない…` and `注意：topics/lexicon.md から項目を1つも読めなかった…` in build's output signal the same thing. → The location must be exactly `topics/lexicon.md` in the memory folder (with exactly this upper/lower case). An entry needs a level-2 heading (`## `) and label lines such as `- 意味：` and `- 別名：` (see "The lexicon (topics/lexicon.md) and lexicon merge"). If the first-pass line's `項目と見なさなかった見出し` (headings not treated as entries) is higher than you expect, some headings lack label lines. The lexicon is read only at build time, so after fixing it, run build again. Note that even when the lexicon is read correctly, the result is `辞書合流：なし` if the query contains no name or alias (this is normal).
 - **Not enough free memory** (build exits with 4 and `MemAvailable <MB>MB < 下限 <MB>MB…` (below the minimum); setup.sh also exits with 4): the last line of info is the current MemAvailable. → Run it again once other heavy processes have settled down. If you are in a hurry, the check can be skipped with build's `--force` or setup.sh's `FORCE=1`, and the minimum can be changed with build's `--min-available-mb <n>` or setup.sh's `MIN_AVAILABLE_MB=<n>` (the minimum shown in info is the default value). If info says `MemAvailable: 読めない` (cannot be read), build needs `--force`. search does not check, so searching keeps working as is.
 
 ## Model provenance and license
@@ -457,6 +518,18 @@ Everything created inside the kit's folder is a derived artifact. Any of it can 
 - `index/` contains the text of your records (the chunk text) and the location of the memory folder. Do not hand it to others or put it in a repository (`index/`, `model/`, `.venv/`, and `__pycache__/` are covered by `.gitignore`).
 
 To remove the kit entirely, just delete the kit's folder. setup.sh leaves no pip cache (`--no-cache-dir`), downloads the model only into `model/`, and creates no resident processes or scheduled jobs, so nothing is left outside the folder. However, if you gave build an `--index-dir` outside the kit, delete that location too.
+
+## Changelog
+
+**1.1.0 (2026-12-28)**
+
+- `search` now prints a short list, one line per candidate, by default. The 20 candidates and their order are the same as in 1.0.0. `show` prints only the texts you pick. Over 8 queries on the author's memory (107 files, 6,887 chunks), the amount read per search fell from about 3,100 to 1,070 tokens on average, or about 1,440 including two entries read with `show`. (This measures output size only, using a stand-in embedder; tokens were counted with o200k_base.)
+- Removed `- claim:` and `- sources:` lines from human-readable output.
+- Added `slim.py` and "Keeping memory from bloating."
+- Changed the agent instructions to "do not search every turn, do not open whole files."
+- Stated in the measurements that the two results use different depths (5 and 20).
+
+Not yet verified: whether shortening excerpts from 200 to 60 characters makes readers miss the right candidate more often. If in doubt, use `--full` or raise `COMPACT_CHARS` in `memsearch.py`.
 
 ## License
 

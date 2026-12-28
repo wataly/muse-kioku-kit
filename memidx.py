@@ -44,8 +44,13 @@ def iter_corpus(root: Path):
 BULLET = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
 TABLE_SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
-NOISE_LINE = re.compile(r"^\s*-\s*(claim|sources)\s*:")  # 埋め込みからだけ除く
+NOISE_LINE = re.compile(r"^\s*-\s*(claim|sources)\s*:")  # 埋め込みと、人が読む表示から除く
 MAX_CHUNK_CHARS = 1500
+
+
+def strip_noise(text: str) -> str:
+    """自動の抽出が付ける claim・sources の行（識別番号や出所）を除く。ほかの行はそのまま。"""
+    return "\n".join(l for l in text.split("\n") if not NOISE_LINE.match(l))
 
 
 @dataclass
@@ -63,8 +68,7 @@ class Chunk:
         return "\n".join(self.lines)
 
     def embed_text(self) -> str:
-        body = "\n".join(l for l in self.lines if not NOISE_LINE.match(l))
-        return f"passage: [{self.path}] {self.heading}\n{body}"
+        return f"passage: [{self.path}] {self.heading}\n{strip_noise(self.body)}"
 
 
 def _split_long_bullet(c: Chunk) -> list:

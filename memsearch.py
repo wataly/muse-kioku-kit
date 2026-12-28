@@ -2,7 +2,8 @@
 """muse-kioku-kit：Markdown の記憶フォルダ（既定 ~/memory）を意味検索で引き、読み手（人やエージェント）が読んで選ぶ上位20件の候補を出す。
 
   .venv/bin/python memsearch.py build  [--memory ~/memory] [--force] [--min-available-mb 800]
-  .venv/bin/python memsearch.py search "質問文" [--json]
+  .venv/bin/python memsearch.py search "質問文" [--full | --json]
+  .venv/bin/python memsearch.py show <番号> [<番号> …] [--max-chars 2000] [--raw]
   .venv/bin/python memsearch.py info
 
 構成：
@@ -41,7 +42,7 @@ sys.path.insert(0, str(HERE))
 import lite  # noqa: E402  標準ライブラリだけを読む（numpy・onnxruntime・sentencepiece は使う直前に読む）
 import memidx  # noqa: E402  標準ライブラリだけを読む
 
-TOOL_VERSION = "1.0.0（2026-12-23）"
+TOOL_VERSION = "1.1.0（2026-12-28）"
 INDEX_FORMAT = "memsearch-1"
 DEFAULT_MODEL = HERE / "model"
 DEFAULT_INDEX = HERE / "index"
@@ -60,6 +61,9 @@ MERGE_MAX = 5            # 上位 TOP 件のうち、辞書の合流で入れて
 EXCERPT_CHARS = 200      # 候補1件の抜粋の字数
 CURRENT_EXCERPT_CHARS = 100  # superseded の現行版の抜粋の字数
 HEADING_CHARS = 40       # 見出しの表示の字数
+COMPACT_CHARS = 60       # 短い表示（search の既定）の抜粋の字数
+COMPACT_HEADING_CHARS = 16  # 短い表示の見出し（いちばん下の見出しだけ）の字数
+SHOW_MAX_CHARS = 2000    # show が1回に出す本文の合計の字数（既定）
 LEXICON_REL = "topics/lexicon.md"
 LEX_ENTRY_LEVEL = 2
 LEX_LABELS = ("意味", "別名", "取り違え", "正本", "選定")
@@ -535,18 +539,51 @@ def render_candidates(index: Index, r: dict, rows: dict | None = None):
         path, s, e, head, body, sup = rows[c]
         tag = f"意味 {r['sem_rank'][c]}" + ("・辞書合流" if c in merged else "")
         lines.append(f"{n}. [{r['score'][c]:.4f}] {path}:{s}-{e}（{tag}）〔{short_heading(head)}〕")
-        ex = excerpt(body)
+        ex = excerpt(memidx.strip_noise(body))
         chars += len(ex)
         lines.append(f"   {ex}")
         if sup:
             cur = index.current_version(sup)
             if cur:
-                cex = excerpt(cur[5], CURRENT_EXCERPT_CHARS)
+                cex = excerpt(memidx.strip_noise(cur[5]), CURRENT_EXCERPT_CHARS)
                 chars += len(cex)
                 lines.append(f"   ⚠ superseded → 現行版 {cur[1]}:{cur[2]}-{cur[3]}：{cex}")
             else:
                 lines.append(f"   ⚠ superseded → 現行版 {sup}（索引に見当たらない）")
     return lines, chars
+
+
+def compact_excerpt(body: str, kind: str, terms: list, n: int = COMPACT_CHARS) -> str:
+    """短い表示の抜粋。表は見出し行を省く。質問文の語が先頭 n 字の外にだけあれば、その語のあたりから切り出す。"""
+    if kind == "table":
+        body = (body or "").split("\n")[-1]
+    s = " ".join(memidx.strip_noise(body or "").split())
+    if len(s) <= n:
+        return s
+    low = s.lower()
+    pos = [p for p in (low.find(t.lower()) for t in terms) if p >= 0]
+    start = 0
+    if pos and min(pos) + 4 > n:
+        start = min(min(pos) - 10, len(s) - n)
+    return ("…" if start else "") + s[start:start + n] + ("…" if start + n < len(s) else "")
+
+
+def render_compact(index: Index, r: dict) -> list:
+    """読み手のトークンを抑えた候補リスト（1候補1行）。順位と件数は --full と同じ。続きは show <番号> で読む。"""
+    ids = r["top"]
+    rows = index.rows(ids)
+    kinds = dict(index.con.execute(f"SELECT id, kind FROM chunks WHERE id IN ({','.join('?' * len(ids))})", ids))
+    lines = []
+    for c in ids:
+        path, s, _e, head, body, sup = rows[c]
+        h = (head or "").split(" > ")[-1]
+        h = h if len(h) <= COMPACT_HEADING_CHARS else h[:COMPACT_HEADING_CHARS] + "…"
+        mark = ""
+        if sup:
+            cur = index.current_version(sup)
+            mark = f" ⚠旧→#{cur[0]}" if cur else " ⚠旧"
+        lines.append(f"#{c} {path.removesuffix('.md')}〔{h}〕{compact_excerpt(body, kinds[c], r['terms'])}{mark}")
+    return lines
 
 
 def result_json(index: Index, r: dict) -> dict:
@@ -585,6 +622,12 @@ def cmd_search(a):
                    modules=lite.third_party_modules())
         print(json.dumps(out, ensure_ascii=False))
         return
+    if not a.full:
+        if st and st["count"]:
+            print(f"※ 索引より新しい記録が {st['count']} ファイルある（build で反映）")
+        print("\n".join(render_compact(index, r)))
+        print("-- 本文は show <番号>（要るものだけ1〜3件）。どれも違えば「記録に無い」と扱う")
+        return
     lines, chars = render_candidates(index, r)
     print(f"質問：{q}")
     print(dict_status(r))
@@ -596,6 +639,42 @@ def cmd_search(a):
     m = len(r["merged"])
     print(f"-- {len(r['top'])}件（意味検索 {len(r['top']) - m}・辞書合流 {m}）・抜粋 {chars}字・{time.time() - t0:.2f}s・"
           f"索引 {index.meta.get('built_at')}（{index.n} チャンク）")
+
+
+def cmd_show(a):
+    """番号で選んだチャンクの本文だけを出す（索引の中身だけを使い、ファイルは開かない）。訂正済みなら現行版も続けて出す。"""
+    stage("索引を開く")
+    index = Index(a.index_dir)
+    try:
+        want = list(dict.fromkeys(int(x.lstrip("#")) for x in a.ids))
+    except ValueError:
+        raise Stop(EXIT_SETUP, f"番号が整数でない：{' '.join(a.ids)}（search の # の後ろの数を渡す）")
+    if a.max_chars < 1:
+        raise Stop(EXIT_SETUP, "--max-chars は 1 以上にする")
+    stage("本文の表示")
+    st = index.stale()
+    if st and st["count"]:
+        print(f"※ 索引より新しい記録が {st['count']} ファイルある（build で反映）")
+    missing = [i for i in want if i not in index.rows(want)]
+    if missing:
+        raise Stop(EXIT_SETUP, "索引に無い番号：" + "、".join(map(str, missing)) + "。build し直すと番号は変わる。search からやり直す")
+    queue, seen, left = list(want), set(), a.max_chars
+    while queue:
+        c = queue.pop(0)
+        if c in seen:
+            continue
+        seen.add(c)
+        path, s, e, head, body, sup = index.rows([c])[c]
+        body = body if a.raw else memidx.strip_noise(body)
+        cur = index.current_version(sup) if sup else None
+        if cur and cur[0] not in seen:
+            queue.insert(0, cur[0])
+        print(f"#{c} {path}:{s}-{e}〔{head}〕" + (f" ⚠旧→#{cur[0]}" if cur else " ⚠旧" if sup else ""))
+        if left <= 0:
+            print("（字数の上限で省略。--max-chars で増やせる）")
+            continue
+        print(body if len(body) <= left else body[:left] + f"…（残り {len(body) - left} 字を省略。--max-chars で増やせる）")
+        left -= len(body)
 
 
 def cmd_build(a):
@@ -868,11 +947,18 @@ def main(argv=None):
     b.add_argument("--min-available-mb", type=int, default=MIN_AVAILABLE_MB, help=f"MemAvailable の下限（既定 {MIN_AVAILABLE_MB}）")
     s = sub.add_parser("search", parents=[common], help="上位20件の候補を出す（常駐しない）")
     s.add_argument("q", help="質問文")
-    s.add_argument("--json", action="store_true", help="機械向けの JSON で出す")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--full", action="store_true", help="スコア・行範囲・200字の抜粋つきの詳しい形で出す")
+    g.add_argument("--json", action="store_true", help="機械向けの JSON で出す")
+    w = sub.add_parser("show", help="search の番号で選んだ候補の本文だけを出す")
+    w.add_argument("ids", nargs="+", help="search の # の後ろの番号")
+    w.add_argument("--index-dir", default=str(DEFAULT_INDEX), help="索引の置き場（既定：このフォルダの index/）")
+    w.add_argument("--max-chars", type=int, default=SHOW_MAX_CHARS, help=f"本文の合計の字数の上限（既定 {SHOW_MAX_CHARS}）")
+    w.add_argument("--raw", action="store_true", help="claim・sources の行も除かずに出す")
     sub.add_parser("info", parents=[common], help="版・モデル・索引・メモリの状態を出す")
     a = ap.parse_args(argv)
     try:
-        {"build": cmd_build, "search": cmd_search, "info": cmd_info}[a.cmd](a)
+        {"build": cmd_build, "search": cmd_search, "show": cmd_show, "info": cmd_info}[a.cmd](a)
     except Stop as e:
         print(f"停止（{current_stage()}）：{e}", file=sys.stderr)
         sys.exit(e.code)
