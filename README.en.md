@@ -79,7 +79,7 @@ This section is meant to be read by a Muse (agent) that has been asked to adopt 
 3. **Report**: once installation is done, briefly report to the owner the state of the index (what `info` shows) and whether the trial search worked. If it stopped partway, tell them why it stopped as well.
 4. **How to use it well**: do not search on every turn. Run `search` once only when you need a past fact that is neither in the current conversation nor in your always-loaded notes, and do not repeat it for the same topic. Pick 1-3 entries from the list and read them with `show <number>`; open a whole memory file only when `show` is not enough. Avoid `--json` and `--full` in normal use, and do not re-read this README each time. When the right answer is not among the candidates, treat that as a separate case (do not force a choice from the candidates). When the notes grow, run `build` again. If you want to re-run it regularly, do not put it on a schedule on your own; discuss it with the owner.
 5. **Propose making it permanent**: if the owner wishes, leaving one line in your own working notes (the place that is always read in that environment), "For memory search, use muse-kioku-kit (location: this kit's folder)," keeps your future self from getting lost. Check with the owner before deciding whether to leave it.
-6. **Keep always-loaded files small**: read "Keeping memory from bloating" once and ask the owner whether to adopt its writing rules. Do not trim or move anything in `MEMORY.md` on your own.
+6. **Keep always-loaded files small**: read "Keeping memory from bloating" once and ask the owner whether to adopt its writing rules. Do not trim or move anything in `MEMORY.md` on your own. A ready-to-use template is in [`templates/AGENTS-snippet.en.md`](templates/AGENTS-snippet.en.md).
 
 ### Upgrading from 1.0.0
 
@@ -411,6 +411,12 @@ The input shrank less than `MEMORY.md` did because most of the rest is system in
 ◯ Training: next is A. History in topics/training.md (always one line)
 ```
 
+### Turning this into agent rules (templates/AGENTS-snippet.en.md)
+
+Installing the kit does not change how your agent behaves. To have it follow the writing rules above, add them to its instruction file, such as `AGENTS.md`. The [template](templates/AGENTS-snippet.en.md) has text to paste, along with steps for backing up and getting approval. Ask your agent:
+
+> Read `templates/AGENTS-snippet.en.md`, follow the steps, and show me a proposal. Do not write anything until I approve.
+
 ### Checking and light reading (slim.py)
 
 It uses only the standard library, so it works even before setup.sh. Its messages are in Japanese.
@@ -520,6 +526,10 @@ Everything created inside the kit's folder is a derived artifact. Any of it can 
 To remove the kit entirely, just delete the kit's folder. setup.sh leaves no pip cache (`--no-cache-dir`), downloads the model only into `model/`, and creates no resident processes or scheduled jobs, so nothing is left outside the folder. However, if you gave build an `--index-dir` outside the kit, delete that location too.
 
 ## Changelog
+
+**Added 2026-12-28 (tool version stays at 1.1.0)**
+
+- Added a template of rules for `AGENTS.md` (`templates/`, in Japanese, English, and Chinese).
 
 **1.1.0 (2026-12-28)**
 
