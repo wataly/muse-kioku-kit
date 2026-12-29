@@ -1,4 +1,4 @@
-# muse-kioku-kit
+# Muse 回忆盒（muse-omoide-box）
 
 [日本語](README.md) | [English](README.en.md) | **简体中文**
 
@@ -25,17 +25,16 @@
 
 ## 开始使用
 
-**需要**：Linux、Python 3（venv）、800MB 可用内存（建立索引时）、`~/memory` 下的 Markdown 笔记。首次安装会从 PyPI 和 Hugging Face 下载文件。
+**只需告诉你的 Muse。** 它在 Muse 内部运行，你的电脑不需要做任何准备。把下面这段话原样发给它：
 
-### 让 Muse 来做
-
-把工具包放到 Muse 能访问的地方，然后告诉它：
-
-> 阅读 muse-kioku-kit 的 `docs/zh-CN/for-agents.md` 并完成安装。然后阅读 `templates/AGENTS-snippet.zh-CN.md`，按步骤给我看方案。在我同意之前，不要写入 AGENTS.md 和 MEMORY.md。
+> 获取 https://github.com/wataly/muse-omoide-box，阅读 `docs/zh-CN/for-agents.md` 并完成安装。然后阅读 `templates/AGENTS-snippet.zh-CN.md`，按步骤给我看方案。在我同意之前，不要写入 AGENTS.md 和 MEMORY.md。
 
 后半句很关键。**仅仅安装工具包并不会改变智能体的行为。** 把规则加入 `AGENTS.md` 之后才会生效。
 
-### 自己安装
+<details>
+<summary>用命令自己安装</summary>
+
+在 Linux 和 Python 3 上运行。所需环境见[参考手册](docs/zh-CN/reference.md#运行环境)。
 
 ```bash
 bash setup.sh                                          # 准备（首次会下载模型）
@@ -45,7 +44,11 @@ bash setup.sh                                          # 准备（首次会下�
 
 在用自己的笔记之前，可以先用附带的[虚构示例](docs/zh-CN/reference.md#用附带的示例试用examplesmemory)试一试。
 
+</details>
+
 ## 使用
+
+平时由 Muse 来执行，不需要记住。
 
 | 想做的事 | 命令 |
 |---|---|

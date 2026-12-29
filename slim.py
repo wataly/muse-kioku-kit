@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""muse-kioku-kit：エージェントが毎回読むファイルと、日付ノートの読み込みを軽くする小さな道具。標準ライブラリだけで動く。
+"""muse-omoide-box：エージェントが毎回読むファイルと、日付ノートの読み込みを軽くする小さな道具。標準ライブラリだけで動く。
 
   python3 slim.py check ~/MEMORY.md [ほかのファイル …] [--soft 22000] [--hard 24576] [--item 400]
   python3 slim.py view  ~/memory/2030-04-02.md [-o 写し.md]
@@ -63,7 +63,7 @@ def cmd_check(a) -> int:
         text = read(f)
         size = len(text.encode("utf-8"))
         total += size
-        state = "上限を超えた" if size > a.hard else "目安を超えた" if size > a.soft else "OK"
+        state = "上限を超えた" if size > a.hard else "目安を超えた。今のうちに、急がない項目を外へ移す" if size > a.soft else "OK"
         over |= size > a.hard
         print(f"{f}：{size:,} バイト（目安 {a.soft:,}・上限 {a.hard:,}）{state}")
         for line, head, n in sorted(items(text), key=lambda x: -x[2]):

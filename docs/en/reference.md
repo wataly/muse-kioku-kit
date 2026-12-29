@@ -389,7 +389,7 @@ setup.sh also stops with codes following the same idea. 2 is a failure of Python
 First, run `info` (`.venv/bin/python memsearch.py info`). Even if `model/` or the index is missing, it does not stop, and shows the status in the following form.
 
 ```text
-muse-kioku-kit <版>（<キットのフォルダ>）
+muse-omoide-box <版>（<キットのフォルダ>）
 Python <版>（<実行ファイル>）
   numpy: <版>
   onnxruntime: <版>

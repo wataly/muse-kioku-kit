@@ -389,7 +389,7 @@ setup.sh 也按同样的思路用编号停止。2 是 Python、venv、pip 的失
 首先运行 `info`（`.venv/bin/python memsearch.py info`）。即使没有 `model/` 或索引，它也不会停止，而是以如下形式显示状态。
 
 ```text
-muse-kioku-kit <版>（<キットのフォルダ>）
+muse-omoide-box <版>（<キットのフォルダ>）
 Python <版>（<実行ファイル>）
   numpy: <版>
   onnxruntime: <版>
