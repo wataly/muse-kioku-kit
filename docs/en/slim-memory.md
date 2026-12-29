@@ -12,13 +12,15 @@ Results in the author's environment (one person, one environment, two days; not 
 | First input right after clearing history | 106,693 tokens | 92,420 tokens (−13%) |
 | Moved entries found by paraphrase | ― | 3 of 3 |
 
-The input shrank less than `MEMORY.md` did because most of the rest is system instructions and other parts the user cannot change.
+The input shrank less than `MEMORY.md` did because much of the rest lies outside that file, such as system instructions and lists the product inserts.
 
 ## Writing rules
 
 - **Replace, don't append.** An entry says only how things stand now and where the details are.
 - **History goes to `topics/`.** Move the earlier state there first, with its date and a pointer to the current entry. Replace the entry only after confirming the save.
 - **Set a limit.** The author uses 24,576 bytes per file (target 22,000) and 400 characters per entry. To add one entry, move one out.
+- **Act as soon as the target is passed.** At first the author had not decided what to do at that point, and by the morning after slimming down, the file was back just under the maximum. A maximum alone does not stop growth.
+- **Keep only what every conversation needs.** If you cannot say why in one line, put it in `topics/`.
 - **Never shorten boundaries, promises, or secrets automatically.** Even if they are long, ask the owner first.
 - **Keep the key points before moving anything to `archive/`.** Files under `archive/` are not indexed and never appear in search. Keep what you want to find in `topics/`.
 
@@ -26,6 +28,18 @@ The input shrank less than `MEMORY.md` did because most of the rest is system in
 ✕ Training: finished B on 4/2. Started C on 4/4. Finished A on 4/8. Next… (keeps growing)
 ◯ Training: next is A. History in topics/training.md (always one line)
 ```
+
+## Why it gets heavy
+
+The weight is roughly **(what is read every time + conversation history) × the number of model calls**. Even for a single reply, everything is read again each time a tool is used.
+
+| What grows | Read every time? |
+|---|---|
+| Standing files such as `MEMORY.md` and `AGENTS.md` | Yes. **You have to enforce the limit yourself** |
+| Conversation history | Yes. You can clear it at a natural break |
+| Dated notes and files in `topics/` and `people/` | Only when needed. Their growth does not add to every call |
+
+So before adding a rule, a note, or an integration, ask three questions. **Will it be read every time? Does it have a limit? Is there a way for it to shrink?**
 
 ## Turning this into agent rules (templates/AGENTS-snippet.en.md)
 

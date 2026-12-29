@@ -6,7 +6,7 @@
 
 Measured on the author's actual memory corpus (86 files / 5,669 chunks) with 40 self-made evaluation questions plus 10 held-out questions. Reproduction in other environments is not guaranteed.
 
-| Metric | Platform's built-in memory search | muse-kioku-kit (production setup) |
+| Metric | Platform's built-in memory search | muse-omoide-box (production setup) |
 |---|---|---|
 | Share of the 24 paraphrase questions whose answer was among the results shown | 8.3% (**top 5**) | 83% (20/24, **top 20**), 0 missed at selection |
 | Correct answer present (held-out) | ― | 6/10 (4/10 in the prototype without lexicon merge) |

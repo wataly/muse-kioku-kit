@@ -1,4 +1,4 @@
-# muse-kioku-kit
+# Muse 思い出ボックス（muse-omoide-box）
 
 **日本語** | [English](README.en.md) | [简体中文](README.zh-CN.md)
 
@@ -23,17 +23,16 @@ CPU だけで動き、常駐せず、有料の API は使いません。元の�
 
 ## はじめる
 
-**要るもの**：Linux、Python 3（venv）、空きメモリ 800MB（索引を作る時）、`~/memory` の下の Markdown のノート。初回だけ、PyPI と Hugging Face からの取得があります。
+**Muse に頼むだけです。** Muse の中で動くので、あなたのパソコンに準備は要りません。次の文をそのまま送ってください。
 
-### Muse に頼む
-
-キットを Muse の手元に置いて、こう伝えます。
-
-> muse-kioku-kit の `docs/ja/for-agents.md` を読んで、導入して。終わったら `templates/AGENTS-snippet.md` を読んで、手順どおりに案を見せて。私が承認するまで、AGENTS.md と MEMORY.md には書き込まないで。
+> https://github.com/wataly/muse-omoide-box を取得して、`docs/ja/for-agents.md` を読んで導入して。終わったら `templates/AGENTS-snippet.md` を読んで、手順どおりに案を見せて。私が承認するまで、AGENTS.md と MEMORY.md には書き込まないで。
 
 後半が肝心です。**キットを入れただけでは、エージェントの動きは変わりません。** 決まりを `AGENTS.md` に足して、はじめて効きます。
 
-### 自分で入れる
+<details>
+<summary>コマンドで自分で入れる</summary>
+
+Linux と Python 3 で動きます。必要な環境は[リファレンス](docs/ja/reference.md#動く環境)にあります。
 
 ```bash
 bash setup.sh                                          # 準備（初回はモデルの取得がある）
@@ -43,7 +42,11 @@ bash setup.sh                                          # 準備（初回はモ�
 
 自分のノートの前に、同梱の[架空のサンプル](docs/ja/reference.md#同梱のサンプルで試すexamplesmemory)で試せます。
 
+</details>
+
 ## 使う
+
+ふだんは Muse が使うので、覚えなくてかまいません。
 
 | したいこと | コマンド |
 |---|---|

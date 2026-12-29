@@ -1,4 +1,4 @@
-# muse-kioku-kit
+# muse-omoide-box: a memory box for your Muse
 
 [日本語](README.md) | **English** | [简体中文](README.zh-CN.md)
 
@@ -25,17 +25,16 @@ The tool's messages are in Japanese. The search itself uses a multilingual model
 
 ## Getting started
 
-**You need**: Linux, Python 3 (with venv), 800MB of free memory (when building the index), and Markdown notes under `~/memory`. The first setup downloads files from PyPI and Hugging Face.
+**Just ask your Muse.** Everything runs inside Muse, so there is nothing to set up on your computer. Send this as is:
 
-### Ask your Muse
-
-Put the kit where your Muse can reach it and say:
-
-> Read `docs/en/for-agents.md` in muse-kioku-kit and install it. Then read `templates/AGENTS-snippet.en.md`, follow the steps, and show me a proposal. Do not write to AGENTS.md or MEMORY.md until I approve.
+> Get https://github.com/wataly/muse-omoide-box, read `docs/en/for-agents.md`, and install it. Then read `templates/AGENTS-snippet.en.md`, follow the steps, and show me a proposal. Do not write to AGENTS.md or MEMORY.md until I approve.
 
 The second half matters. **Installing the kit does not change how your agent behaves.** It takes effect only once the rules are in `AGENTS.md`.
 
-### Install it yourself
+<details>
+<summary>Install it yourself from the command line</summary>
+
+It runs on Linux with Python 3. See the [reference](docs/en/reference.md#runtime-environment) for the requirements.
 
 ```bash
 bash setup.sh                                          # setup (downloads the model the first time)
@@ -45,7 +44,11 @@ bash setup.sh                                          # setup (downloads the mo
 
 You can try it on the bundled [fictional sample](docs/en/reference.md#trying-the-bundled-sample-examplesmemory) before using your own notes.
 
+</details>
+
 ## Usage
+
+Your Muse runs these for you, so you do not need to remember them.
 
 | To do this | Run |
 |---|---|

@@ -4,6 +4,26 @@
 
 Newest first. Run `memsearch.py info` to see your version.
 
+## 1.1.1 (2027-01-04)
+
+### Changed
+
+- Renamed the kit from muse-kioku-kit to **muse-omoide-box** (omoide means "memories").
+- The README now starts with "just ask your Muse." The command-line steps are collapsed.
+
+### Fixed
+
+- The template did not say what to do when `MEMORY.md` passes the target of 22,000 bytes. It now says to move entries out right away, and the message from `slim.py check` matches.
+
+### Added
+
+- Added three questions to ask before adding anything, and a condition for new entries, to the template.
+- Added "Why it gets heavy" to [Keeping memory from bloating](docs/en/slim-memory.md).
+
+### Upgrading from 1.1.0
+
+Run `git pull`. Neither the index nor the model needs rebuilding, and your existing folder can keep its name. If you added the template to `AGENTS.md`, compare it with the new one and update it.
+
 ## Documentation only (2026-12-28; the tool stays at 1.1.0)
 
 - Cut the README down to an entry point, moving details to `docs/` (Japanese, English, Chinese) and the history to this file. The README went from about 60KB to about 6KB.

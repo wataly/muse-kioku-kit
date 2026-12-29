@@ -389,7 +389,7 @@ setup.sh も同じ考え方の番号で止まります。2 は Python・venv・p
 まず `info` を流します（`.venv/bin/python memsearch.py info`）。`model/` や索引が無くても止まらずに、次の形で状態を出します。
 
 ```text
-muse-kioku-kit <版>（<キットのフォルダ>）
+muse-omoide-box <版>（<キットのフォルダ>）
 Python <版>（<実行ファイル>）
   numpy: <版>
   onnxruntime: <版>
